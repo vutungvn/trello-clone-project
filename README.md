@@ -9,6 +9,7 @@
 | Thư mục     | Nội dung                                 |
 | ----------- | ---------------------------------------- |
 | `frontend/` | Giao diện web                            |
+| `landing/`  | Trang giới thiệu                         |
 | `backend/`  | API, xác thực, phân quyền, cơ sở dữ liệu |
 | `infra/`    | Docker, triển khai, sao lưu, CI/CD       |
 
