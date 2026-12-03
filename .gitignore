@@ -1,0 +1,22 @@
+# Biến môi trường, secret
+.env
+.env.*
+!.env.example
+
+# Cấu hình Claude Code riêng từng máy
+.claude/settings.local.json
+CLAUDE.local.md
+
+# File tạm, file tải về (rule asset-placement)
+tmp/
+downloads/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Dependencies, build output: bổ sung ở Bước 07 khi đã chọn công nghệ
+
+.claude/
+docs/
+CLAUDE.md
