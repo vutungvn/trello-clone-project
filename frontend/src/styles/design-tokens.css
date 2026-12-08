@@ -119,6 +119,24 @@
   --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
   --default-transition-duration: 120ms;
   --default-transition-timing-function: ease-out;
+
+  /* Popover, dropdown open / close (DESIGN.md §7). Reduced motion is handled in index.css. */
+  --animate-surface-enter: surface-enter 200ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-surface-exit: surface-exit 140ms cubic-bezier(0.3, 0, 1, 1) forwards;
+
+  @keyframes surface-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes surface-exit {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
 }
 
 :root {

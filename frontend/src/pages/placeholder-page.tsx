@@ -1,16 +1,18 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 // Temporary screen shell until each MH-xx screen is built (group 1, Đ02).
 const DEV_LINKS = [
-  { to: "/register", label: "MH-01 Đăng ký" },
-  { to: "/login", label: "MH-02 Đăng nhập" },
-  { to: "/boards", label: "MH-03 Board của tôi" },
-  { to: "/b/demo-board", label: "MH-06 Bảng Kanban" },
-  { to: "/c/demo-card", label: "MH-08 Chi tiết card" },
-  { to: "/profile", label: "MH-09 Hồ sơ" },
-  { to: "/profile/security", label: "MH-09b Mật khẩu và bảo mật" },
-  { to: "/khong-ton-tai", label: "MH-10 Không tìm thấy" },
-];
+  { to: "/register", code: "MH-01", key: "screens.register" },
+  { to: "/login", code: "MH-02", key: "screens.login" },
+  { to: "/boards", code: "MH-03", key: "screens.boards" },
+  { to: "/b/demo-board", code: "MH-06", key: "screens.board" },
+  { to: "/c/demo-card", code: "MH-08", key: "screens.card" },
+  { to: "/profile", code: "MH-09", key: "screens.profile" },
+  { to: "/profile/security", code: "MH-09b", key: "screens.profileSecurity" },
+  { to: "/khong-ton-tai", code: "MH-10", key: "screens.notFound" },
+] as const;
 
 type PlaceholderPageProps = {
   code: string;
@@ -25,6 +27,8 @@ export function PlaceholderPage({
   icon,
   detail,
 }: PlaceholderPageProps) {
+  const { t } = useTranslation();
+
   return (
     <main className="mx-auto flex min-h-screen max-w-105 flex-col justify-center gap-gutter-xl px-4 py-section">
       <header className="flex items-center gap-gutter-md">
@@ -42,10 +46,11 @@ export function PlaceholderPage({
         </div>
       </header>
       <p className="text-body-md text-text-muted">
-        Màn hình đang được dựng.{detail ? ` ${detail}` : ""}
+        {t("common.underConstruction")}
+        {detail ? ` ${detail}` : ""}
       </p>
       <nav
-        aria-label="Các màn hình"
+        aria-label={t("common.screenNav")}
         className="rounded-md border border-outline bg-surface p-gutter-sm shadow-card"
       >
         <ul>
@@ -55,12 +60,15 @@ export function PlaceholderPage({
                 to={link.to}
                 className="flex h-9 items-center rounded-sm px-gutter-md text-label-lg text-on-surface transition-colors hover:bg-surface-subtle"
               >
-                {link.label}
+                {link.code} {t(link.key)}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
+      <footer className="flex justify-center">
+        <LanguageSwitcher />
+      </footer>
     </main>
   );
 }

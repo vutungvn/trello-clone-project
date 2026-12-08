@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { PlaceholderPage } from './placeholder-page'
 
 export function NotFoundPage() {
-  return <PlaceholderPage code="MH-10" title="Không tìm thấy board" icon="search_off" />
+  const { t } = useTranslation()
+  return <PlaceholderPage code="MH-10" title={t('screens.notFound')} icon="search_off" />
 }

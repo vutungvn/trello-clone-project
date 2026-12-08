@@ -1,3 +1,16 @@
+import { LanguageSwitcher } from '@/components/language-switcher'
+import i18n from '@/i18n'
+import type { Language } from '@/i18n/languages'
+import {
+  formatActivityTime,
+  formatDate,
+  formatDateTime,
+  formatDueLong,
+  formatDueShort,
+  formatRelative,
+} from '@/utils/date-format'
+import { getDueStatus } from '@/utils/due-status'
+
 // Dev-only page (/app/_tokens) to compare tokens with docs/06-design/DESIGN.md. Not registered in production builds.
 const COLORS: [string, string][] = [
   ['primary', '#0C66E4'],
@@ -74,10 +87,41 @@ const TYPE_SCALE: [string, string, string][] = [
 
 const ICONS = ['view_kanban', 'star', 'schedule', 'error', 'check_box', 'more_horiz', 'add', 'close']
 
+// Fixed "now" so the samples match the table in the group 2 plan: Dec 10, 2026 15:00 local time.
+const NOW = new Date(2026, 11, 10, 15, 0)
+const MINUTE = 60 * 1000
+
+const DATE_SAMPLES: [string, (lng: Language) => string][] = [
+  ['formatDateTime 10/12 17:00', (lng) => formatDateTime(new Date(2026, 11, 10, 17, 0), lng)],
+  ['formatDate 10/12', (lng) => formatDate(new Date(2026, 11, 10), lng)],
+  ['formatDueShort hôm nay', (lng) => formatDueShort(new Date(2026, 11, 10, 17, 0), lng, i18n.getFixedT(lng), NOW)],
+  ['formatDueShort cùng năm', (lng) => formatDueShort(new Date(2026, 9, 24, 17, 0), lng, i18n.getFixedT(lng), NOW)],
+  ['formatDueShort khác năm', (lng) => formatDueShort(new Date(2027, 9, 24, 17, 0), lng, i18n.getFixedT(lng), NOW)],
+  ['formatDueLong', (lng) => formatDueLong(new Date(2026, 9, 24, 17, 0), lng, i18n.getFixedT(lng))],
+  ['formatActivityTime', (lng) => formatActivityTime(new Date(2026, 9, 24, 9, 30), lng, i18n.getFixedT(lng))],
+  ['formatRelative 30 giây', (lng) => formatRelative(new Date(NOW.getTime() - 0.5 * MINUTE), lng, i18n.getFixedT(lng), NOW)],
+  ['formatRelative 10 phút', (lng) => formatRelative(new Date(NOW.getTime() - 10 * MINUTE), lng, i18n.getFixedT(lng), NOW)],
+  ['formatRelative 3 giờ', (lng) => formatRelative(new Date(NOW.getTime() - 180 * MINUTE), lng, i18n.getFixedT(lng), NOW)],
+  ['formatRelative hôm qua', (lng) => formatRelative(new Date(2026, 11, 9, 10, 0), lng, i18n.getFixedT(lng), NOW)],
+  ['formatRelative 3 ngày', (lng) => formatRelative(new Date(2026, 11, 7, 10, 0), lng, i18n.getFixedT(lng), NOW)],
+  ['formatRelative 10 ngày', (lng) => formatRelative(new Date(2026, 10, 30, 10, 0), lng, i18n.getFixedT(lng), NOW)],
+]
+
+const DUE_SAMPLES: [string, Date | null, boolean][] = [
+  ['Không có hạn', null, false],
+  ['Hoàn thành (đã quá hạn)', new Date(2026, 11, 9, 17, 0), true],
+  ['Quá hạn 1 giờ', new Date(2026, 11, 10, 14, 0), false],
+  ['Còn 19 giờ', new Date(2026, 11, 11, 10, 0), false],
+  ['Còn 10 ngày', new Date(2026, 11, 20, 17, 0), false],
+]
+
 export function DevTokensPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-section px-4 py-section sm:px-page-margin">
-      <h1 className="text-headline-lg">Design tokens - Taskboard</h1>
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h1 className="text-headline-lg">Design tokens - Taskboard</h1>
+        <LanguageSwitcher />
+      </div>
 
       <section aria-labelledby="colors" className="space-y-gutter-md">
         <h2 id="colors" className="text-title-md">
@@ -148,6 +192,40 @@ export function DevTokensPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="dates" className="space-y-gutter-md">
+        <h2 id="dates" className="text-title-md">
+          Ngày giờ (BR-34, mốc hiện tại 10/12/2026 15:00)
+        </h2>
+        <div className="overflow-x-auto rounded-md border border-outline bg-surface">
+          <table className="w-full text-left text-body-sm">
+            <thead className="bg-surface-subtle text-label-md text-text-muted">
+              <tr>
+                <th className="px-gutter-md py-gutter-sm">Hàm</th>
+                <th className="px-gutter-md py-gutter-sm">vi</th>
+                <th className="px-gutter-md py-gutter-sm">en</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DATE_SAMPLES.map(([name, render]) => (
+                <tr key={name} className="border-t border-outline">
+                  <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-text-muted">{name}</td>
+                  <td data-sample={`${name}|vi`} className="px-gutter-md py-gutter-sm">{render('vi')}</td>
+                  <td data-sample={`${name}|en`} className="px-gutter-md py-gutter-sm">{render('en')}</td>
+                </tr>
+              ))}
+              {DUE_SAMPLES.map(([name, dueAt, isComplete]) => (
+                <tr key={name} className="border-t border-outline">
+                  <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-text-muted">getDueStatus: {name}</td>
+                  <td colSpan={2} data-sample={`due|${name}`} className="px-gutter-md py-gutter-sm">
+                    {String(getDueStatus(dueAt, isComplete, NOW))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
   )

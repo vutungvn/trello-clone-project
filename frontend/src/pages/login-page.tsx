@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { PlaceholderPage } from './placeholder-page'
 
 export function LoginPage() {
-  return <PlaceholderPage code="MH-02" title="Đăng nhập" icon="login" />
+  const { t } = useTranslation()
+  return <PlaceholderPage code="MH-02" title={t('screens.login')} icon="login" />
 }

@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { PlaceholderPage } from './placeholder-page'
 
 export function BoardsPage() {
-  return <PlaceholderPage code="MH-03" title="Board của tôi" icon="view_kanban" />
+  const { t } = useTranslation()
+  return <PlaceholderPage code="MH-03" title={t('screens.boards')} icon="view_kanban" />
 }

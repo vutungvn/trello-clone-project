@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { PlaceholderPage } from './placeholder-page'
 
 export function ProfileSecurityPage() {
-  return <PlaceholderPage code="MH-09b" title="Đổi mật khẩu và bảo mật" icon="lock" />
+  const { t } = useTranslation()
+  return <PlaceholderPage code="MH-09b" title={t('screens.profileSecurity')} icon="lock" />
 }
